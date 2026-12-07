@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://normateo.github.io/awesome-n8n-agentes-ia-es/sitemap.xml
