@@ -1,0 +1,178 @@
+{
+  "name": "Práctica · Distribución multicanal de artículos nuevos sin copys robóticos",
+  "active": false,
+  "nodes": [
+    {
+      "id": "inicio",
+      "name": "Iniciar práctica",
+      "type": "n8n-nodes-base.manualTrigger",
+      "typeVersion": 1,
+      "position": [
+        0,
+        160
+      ],
+      "parameters": {}
+    },
+    {
+      "id": "datos",
+      "name": "Datos ficticios",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        220,
+        160
+      ],
+      "parameters": {
+        "mode": "runOnceForAllItems",
+        "language": "javaScript",
+        "jsCode": "// Editá un dato y volvé a ejecutar el flujo completo.\nconst casos = [\n  {\n    \"caso\": \"Guía de control semanal\",\n    \"id\": \"guia-14\",\n    \"hecho\": \"El lote de práctica contiene tres SKU duplicados.\",\n    \"accion\": \"Revisá la tabla de control.\",\n    \"publicados\": []\n  },\n  {\n    \"caso\": \"Misma campaña confirmada\",\n    \"id\": \"guia-14\",\n    \"hecho\": \"El lote de práctica contiene tres SKU duplicados.\",\n    \"accion\": \"Revisá la tabla de control.\",\n    \"publicados\": [\n      \"guia-14\"\n    ]\n  }\n];\nreturn casos.map(json => ({json}));"
+      }
+    },
+    {
+      "id": "control",
+      "name": "Aplicar reglas del caso",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        450,
+        160
+      ],
+      "parameters": {
+        "mode": "runOnceForAllItems",
+        "language": "javaScript",
+        "jsCode": "function decidir(resultado, problema, acierto) {\n  return {resultado, revisar: Boolean(problema), motivo: problema || acierto};\n}\n\nfunction salida(caso, decision, marcarRevision) {\n  if (marcarRevision) decision.resultado.requiresHuman = decision.revisar;\n  return {caso, ...decision};\n}\n\nconst regla = d => {\n      const linkedin = d.hecho + ' ' + d.accion;\n      const threads = d.accion + ' ' + d.hecho;\n      const bluesky = d.hecho;\n      const valid = !d.publicados.includes(d.id) && [[linkedin, 3000], [threads, 500], [bluesky, 300]].every(([s, max]) => [...s].length <= max);\n      return decidir({linkedin, threads, bluesky, valid}, !valid && 'Detener por duplicación o longitud de texto.', 'Variantes dentro de los límites del ejercicio.');\n    };\nconst lote = new Map();\nreturn $input.all().map(({json}, i) => ({\n  json: salida(json.caso, regla(json, lote), false),\n  pairedItem: {item: i}\n}));"
+      }
+    },
+    {
+      "id": "decision",
+      "name": "¿Necesita revisión?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        680,
+        160
+      ],
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "revision",
+              "leftValue": "={{ $json.revisar }}",
+              "rightValue": "",
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      }
+    },
+    {
+      "id": "revisar",
+      "name": "Bandeja de revisión",
+      "type": "n8n-nodes-base.noOp",
+      "typeVersion": 1,
+      "position": [
+        920,
+        70
+      ],
+      "parameters": {}
+    },
+    {
+      "id": "listo",
+      "name": "Resultado del ejercicio",
+      "type": "n8n-nodes-base.noOp",
+      "typeVersion": 1,
+      "position": [
+        920,
+        250
+      ],
+      "parameters": {}
+    },
+    {
+      "id": "guia",
+      "name": "Del ejercicio a tu operación",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        0,
+        -320
+      ],
+      "parameters": {
+        "width": 620,
+        "height": 395,
+        "content": "## Cómo probar este flujo\nEjecutá el disparador manual. Abrí cada salida y compará los campos caso, motivo y resultado. Cambiá una entrada en Datos ficticios y repetí.\n\n**Para conectarlo a tu operación**\n\nTomá cada dato de la guía aprobada. Registrá por canal el ID que devuelve la plataforma y verificá los límites de texto antes de programar.\n\n**Control del caso**\n\nValidar longitud por red y bloquear publicación duplicada por ID de campaña."
+      }
+    }
+  ],
+  "connections": {
+    "Iniciar práctica": {
+      "main": [
+        [
+          {
+            "node": "Datos ficticios",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Datos ficticios": {
+      "main": [
+        [
+          {
+            "node": "Aplicar reglas del caso",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Aplicar reglas del caso": {
+      "main": [
+        [
+          {
+            "node": "¿Necesita revisión?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "¿Necesita revisión?": {
+      "main": [
+        [
+          {
+            "node": "Bandeja de revisión",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Resultado del ejercicio",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1",
+    "timezone": "America/Argentina/Buenos_Aires"
+  },
+  "meta": {
+    "templateCredsSetupCompleted": false
+  }
+}

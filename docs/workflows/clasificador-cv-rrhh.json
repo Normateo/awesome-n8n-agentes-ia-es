@@ -1,0 +1,178 @@
+{
+  "name": "Práctica · Pre-análisis estructurado de CVs para búsquedas laborales (con control humano)",
+  "active": false,
+  "nodes": [
+    {
+      "id": "inicio",
+      "name": "Iniciar práctica",
+      "type": "n8n-nodes-base.manualTrigger",
+      "typeVersion": 1,
+      "position": [
+        0,
+        160
+      ],
+      "parameters": {}
+    },
+    {
+      "id": "datos",
+      "name": "Datos ficticios",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        220,
+        160
+      ],
+      "parameters": {
+        "mode": "runOnceForAllItems",
+        "language": "javaScript",
+        "jsCode": "// Editá un dato y volvé a ejecutar el flujo completo.\nconst casos = [\n  {\n    \"caso\": \"Experiencia documentada\",\n    \"nombre\": \"Persona de práctica A\",\n    \"experiencia\": \"3 años\",\n    \"herramientas\": [\n      \"Excel\",\n      \"SQL\"\n    ],\n    \"idioma\": \"B1 autodeclarado\"\n  },\n  {\n    \"caso\": \"CV sin fechas\",\n    \"nombre\": \"Persona de práctica B\",\n    \"experiencia\": \"\",\n    \"herramientas\": [\n      \"Excel\",\n      \"SQL\"\n    ],\n    \"idioma\": \"\"\n  }\n];\nreturn casos.map(json => ({json}));"
+      }
+    },
+    {
+      "id": "control",
+      "name": "Aplicar reglas del caso",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        450,
+        160
+      ],
+      "parameters": {
+        "mode": "runOnceForAllItems",
+        "language": "javaScript",
+        "jsCode": "function decidir(resultado, problema, acierto) {\n  return {resultado, revisar: Boolean(problema), motivo: problema || acierto};\n}\n\nfunction salida(caso, decision, marcarRevision) {\n  if (marcarRevision) decision.resultado.requiresHuman = decision.revisar;\n  return {caso, ...decision};\n}\n\nconst regla = d => {\n      const match = /(\\d+)\\s+años?/i.exec(d.experiencia);\n      return decidir({candidateName: d.nombre, yearsExp: match ? Number(match[1]) : null, skills: [...new Set(d.herramientas)], englishLevel: d.idioma || 'Sin dato'}, 'El equipo de selección contrasta la experiencia citada y decide la entrevista.', '');\n    };\nconst lote = new Map();\nreturn $input.all().map(({json}, i) => ({\n  json: salida(json.caso, regla(json, lote), true),\n  pairedItem: {item: i}\n}));"
+      }
+    },
+    {
+      "id": "decision",
+      "name": "¿Necesita revisión?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        680,
+        160
+      ],
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "revision",
+              "leftValue": "={{ $json.revisar }}",
+              "rightValue": "",
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      }
+    },
+    {
+      "id": "revisar",
+      "name": "Bandeja de revisión",
+      "type": "n8n-nodes-base.noOp",
+      "typeVersion": 1,
+      "position": [
+        920,
+        70
+      ],
+      "parameters": {}
+    },
+    {
+      "id": "listo",
+      "name": "Resultado del ejercicio",
+      "type": "n8n-nodes-base.noOp",
+      "typeVersion": 1,
+      "position": [
+        920,
+        250
+      ],
+      "parameters": {}
+    },
+    {
+      "id": "guia",
+      "name": "Del ejercicio a tu operación",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        0,
+        -320
+      ],
+      "parameters": {
+        "width": 620,
+        "height": 395,
+        "content": "## Cómo probar este flujo\nEjecutá el disparador manual. Abrí cada salida y compará los campos caso, motivo y resultado. Cambiá una entrada en Datos ficticios y repetí.\n\n**Para conectarlo a tu operación**\n\nObtené las evidencias laborales desde el CV y conservá su cita textual para el equipo de selección. La entrevista la decide una persona.\n\n**Control del caso**\n\nLa IA solo organiza información objetiva; la decisión de entrevista siempre es humana."
+      }
+    }
+  ],
+  "connections": {
+    "Iniciar práctica": {
+      "main": [
+        [
+          {
+            "node": "Datos ficticios",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Datos ficticios": {
+      "main": [
+        [
+          {
+            "node": "Aplicar reglas del caso",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Aplicar reglas del caso": {
+      "main": [
+        [
+          {
+            "node": "¿Necesita revisión?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "¿Necesita revisión?": {
+      "main": [
+        [
+          {
+            "node": "Bandeja de revisión",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Resultado del ejercicio",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1",
+    "timezone": "America/Argentina/Buenos_Aires"
+  },
+  "meta": {
+    "templateCredsSetupCompleted": false
+  }
+}

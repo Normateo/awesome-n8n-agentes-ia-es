@@ -1,0 +1,178 @@
+{
+  "name": "Práctica · Control automático de alta de clientes nuevos (CUIT, email y dirección)",
+  "active": false,
+  "nodes": [
+    {
+      "id": "inicio",
+      "name": "Iniciar práctica",
+      "type": "n8n-nodes-base.manualTrigger",
+      "typeVersion": 1,
+      "position": [
+        0,
+        160
+      ],
+      "parameters": {}
+    },
+    {
+      "id": "datos",
+      "name": "Datos ficticios",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        220,
+        160
+      ],
+      "parameters": {
+        "mode": "runOnceForAllItems",
+        "language": "javaScript",
+        "jsCode": "// Editá un dato y volvé a ejecutar el flujo completo.\nconst casos = [\n  {\n    \"caso\": \"Registro ficticio válido\",\n    \"cuit\": \"20-12345678-6\",\n    \"email\": \"cliente@example.invalid\",\n    \"cp\": \"C1425ABC\",\n    \"registrados\": []\n  },\n  {\n    \"caso\": \"Dígito final incorrecto\",\n    \"cuit\": \"20-12345678-7\",\n    \"email\": \"cliente@example.invalid\",\n    \"cp\": \"C1425ABC\",\n    \"registrados\": []\n  }\n];\nreturn casos.map(json => ({json}));"
+      }
+    },
+    {
+      "id": "control",
+      "name": "Aplicar reglas del caso",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        450,
+        160
+      ],
+      "parameters": {
+        "mode": "runOnceForAllItems",
+        "language": "javaScript",
+        "jsCode": "function decidir(resultado, problema, acierto) {\n  return {resultado, revisar: Boolean(problema), motivo: problema || acierto};\n}\n\nfunction salida(caso, decision, marcarRevision) {\n  if (marcarRevision) decision.resultado.requiresHuman = decision.revisar;\n  return {caso, ...decision};\n}\n\nconst regla = (d, vistos) => {\n      const cuit = d.cuit.replace(/[- ]/g, '');\n      const pesos = [5, 4, 3, 2, 7, 6, 5, 4, 3, 2];\n      const esperado = (11 - pesos.reduce((s, p, i) => s + p * Number(cuit[i]), 0) % 11) % 11;\n      const cuitValid = /^\\d{11}$/.test(cuit) && esperado === Number(cuit[10]);\n      const duplicate = d.registrados.includes(cuit) || vistos.has(cuit);\n      const created = cuitValid && !duplicate && /^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$/.test(d.email) && /^(?:\\d{4}|[A-Z]\\d{4}[A-Z]{3})$/i.test(d.cp);\n      if (created) vistos.set(cuit, true);\n      return decidir({cuitValid, duplicate, created}, !created && 'Corregir campos o revisar el alta duplicada antes de facturar.', 'Alta ficticia válida en el lote.');\n    };\nconst lote = new Map();\nreturn $input.all().map(({json}, i) => ({\n  json: salida(json.caso, regla(json, lote), false),\n  pairedItem: {item: i}\n}));"
+      }
+    },
+    {
+      "id": "decision",
+      "name": "¿Necesita revisión?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        680,
+        160
+      ],
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "revision",
+              "leftValue": "={{ $json.revisar }}",
+              "rightValue": "",
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      }
+    },
+    {
+      "id": "revisar",
+      "name": "Bandeja de revisión",
+      "type": "n8n-nodes-base.noOp",
+      "typeVersion": 1,
+      "position": [
+        920,
+        70
+      ],
+      "parameters": {}
+    },
+    {
+      "id": "listo",
+      "name": "Resultado del ejercicio",
+      "type": "n8n-nodes-base.noOp",
+      "typeVersion": 1,
+      "position": [
+        920,
+        250
+      ],
+      "parameters": {}
+    },
+    {
+      "id": "guia",
+      "name": "Del ejercicio a tu operación",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        0,
+        -320
+      ],
+      "parameters": {
+        "width": 620,
+        "height": 395,
+        "content": "## Cómo probar este flujo\nEjecutá el disparador manual. Abrí cada salida y compará los campos caso, motivo y resultado. Cambiá una entrada en Datos ficticios y repetí.\n\n**Para conectarlo a tu operación**\n\nNormalizá datos del formulario, consultá CUIT y correo en el CRM y mantené clave única al guardar. El dígito de control valida formato, no titularidad.\n\n**Control del caso**\n\nBloquear altas con CUIT inválido antes de emitir comprobantes."
+      }
+    }
+  ],
+  "connections": {
+    "Iniciar práctica": {
+      "main": [
+        [
+          {
+            "node": "Datos ficticios",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Datos ficticios": {
+      "main": [
+        [
+          {
+            "node": "Aplicar reglas del caso",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Aplicar reglas del caso": {
+      "main": [
+        [
+          {
+            "node": "¿Necesita revisión?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "¿Necesita revisión?": {
+      "main": [
+        [
+          {
+            "node": "Bandeja de revisión",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Resultado del ejercicio",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1",
+    "timezone": "America/Argentina/Buenos_Aires"
+  },
+  "meta": {
+    "templateCredsSetupCompleted": false
+  }
+}

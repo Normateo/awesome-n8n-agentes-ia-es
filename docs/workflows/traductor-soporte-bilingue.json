@@ -1,0 +1,178 @@
+{
+  "name": "Práctica · Asistente de redacción de correos laborales en inglés con control de tono",
+  "active": false,
+  "nodes": [
+    {
+      "id": "inicio",
+      "name": "Iniciar práctica",
+      "type": "n8n-nodes-base.manualTrigger",
+      "typeVersion": 1,
+      "position": [
+        0,
+        160
+      ],
+      "parameters": {}
+    },
+    {
+      "id": "datos",
+      "name": "Datos ficticios",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        220,
+        160
+      ],
+      "parameters": {
+        "mode": "runOnceForAllItems",
+        "language": "javaScript",
+        "jsCode": "// Editá un dato y volvé a ejecutar el flujo completo.\nconst casos = [\n  {\n    \"caso\": \"Horario preservado\",\n    \"original\": \"Luz enviará 3 informes el 02/12 a las 15:00 ART.\",\n    \"borrador\": \"Luz will send 3 reports on 02/12 at 15:00 ART.\",\n    \"hechos\": [\n      \"Luz\",\n      \"3\",\n      \"02/12\",\n      \"15:00\",\n      \"ART\"\n    ]\n  },\n  {\n    \"caso\": \"Zona horaria alterada\",\n    \"original\": \"Luz enviará 3 informes el 02/12 a las 15:00 ART.\",\n    \"borrador\": \"Luz will send 3 reports on 02/12 at 15:00 UTC.\",\n    \"hechos\": [\n      \"Luz\",\n      \"3\",\n      \"02/12\",\n      \"15:00\",\n      \"ART\"\n    ]\n  }\n];\nreturn casos.map(json => ({json}));"
+      }
+    },
+    {
+      "id": "control",
+      "name": "Aplicar reglas del caso",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        450,
+        160
+      ],
+      "parameters": {
+        "mode": "runOnceForAllItems",
+        "language": "javaScript",
+        "jsCode": "function decidir(resultado, problema, acierto) {\n  return {resultado, revisar: Boolean(problema), motivo: problema || acierto};\n}\n\nfunction salida(caso, decision, marcarRevision) {\n  if (marcarRevision) decision.resultado.requiresHuman = decision.revisar;\n  return {caso, ...decision};\n}\n\nconst regla = d => {\n      const tokens = s => s.match(/[\\p{L}\\p{N}/:]+/gu) || [];\n      const original = tokens(d.original), traduccion = tokens(d.borrador);\n      const fixes = d.hechos.filter(h => !original.includes(h) || !traduccion.includes(h)).map(h => ({revisar: h}));\n      return decidir({upgradedEmail: fixes.length ? '' : d.borrador, fixes, confidence: (d.hechos.length - fixes.length) / Math.max(d.hechos.length, 1)}, fixes.length > 0 && 'Verificar los datos exactos que faltan en la traducción.', 'Todas las referencias protegidas figuran en el borrador.');\n    };\nconst lote = new Map();\nreturn $input.all().map(({json}, i) => ({\n  json: salida(json.caso, regla(json, lote), false),\n  pairedItem: {item: i}\n}));"
+      }
+    },
+    {
+      "id": "decision",
+      "name": "¿Necesita revisión?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        680,
+        160
+      ],
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "revision",
+              "leftValue": "={{ $json.revisar }}",
+              "rightValue": "",
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      }
+    },
+    {
+      "id": "revisar",
+      "name": "Bandeja de revisión",
+      "type": "n8n-nodes-base.noOp",
+      "typeVersion": 1,
+      "position": [
+        920,
+        70
+      ],
+      "parameters": {}
+    },
+    {
+      "id": "listo",
+      "name": "Resultado del ejercicio",
+      "type": "n8n-nodes-base.noOp",
+      "typeVersion": 1,
+      "position": [
+        920,
+        250
+      ],
+      "parameters": {}
+    },
+    {
+      "id": "guia",
+      "name": "Del ejercicio a tu operación",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        0,
+        -320
+      ],
+      "parameters": {
+        "width": 620,
+        "height": 395,
+        "content": "## Cómo probar este flujo\nEjecutá el disparador manual. Abrí cada salida y compará los campos caso, motivo y resultado. Cambiá una entrada en Datos ficticios y repetí.\n\n**Para conectarlo a tu operación**\n\nEntregá al revisor el original y el borrador. Marcá nombres, cifras, horarios y zona que el cliente necesita conservar.\n\n**Control del caso**\n\nConservar exactamente nombres, cifras, plazos y zona horaria del original."
+      }
+    }
+  ],
+  "connections": {
+    "Iniciar práctica": {
+      "main": [
+        [
+          {
+            "node": "Datos ficticios",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Datos ficticios": {
+      "main": [
+        [
+          {
+            "node": "Aplicar reglas del caso",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Aplicar reglas del caso": {
+      "main": [
+        [
+          {
+            "node": "¿Necesita revisión?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "¿Necesita revisión?": {
+      "main": [
+        [
+          {
+            "node": "Bandeja de revisión",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Resultado del ejercicio",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1",
+    "timezone": "America/Argentina/Buenos_Aires"
+  },
+  "meta": {
+    "templateCredsSetupCompleted": false
+  }
+}

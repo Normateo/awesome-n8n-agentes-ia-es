@@ -1,0 +1,178 @@
+{
+  "name": "Práctica · Alertas de renovación de abonos y contratos B2B 30 días antes",
+  "active": false,
+  "nodes": [
+    {
+      "id": "inicio",
+      "name": "Iniciar práctica",
+      "type": "n8n-nodes-base.manualTrigger",
+      "typeVersion": 1,
+      "position": [
+        0,
+        160
+      ],
+      "parameters": {}
+    },
+    {
+      "id": "datos",
+      "name": "Datos ficticios",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        220,
+        160
+      ],
+      "parameters": {
+        "mode": "runOnceForAllItems",
+        "language": "javaScript",
+        "jsCode": "// Editá un dato y volvé a ejecutar el flujo completo.\nconst casos = [\n  {\n    \"caso\": \"Contrato próximo\",\n    \"cliente\": \"Taller del Río\",\n    \"hoy\": \"2026-11-01\",\n    \"vence\": \"2026-11-21\",\n    \"entregas\": 4\n  },\n  {\n    \"caso\": \"Contrato vencido\",\n    \"cliente\": \"Taller del Río\",\n    \"hoy\": \"2026-11-01\",\n    \"vence\": \"2026-10-28\",\n    \"entregas\": 4\n  }\n];\nreturn casos.map(json => ({json}));"
+      }
+    },
+    {
+      "id": "control",
+      "name": "Aplicar reglas del caso",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        450,
+        160
+      ],
+      "parameters": {
+        "mode": "runOnceForAllItems",
+        "language": "javaScript",
+        "jsCode": "function decidir(resultado, problema, acierto) {\n  return {resultado, revisar: Boolean(problema), motivo: problema || acierto};\n}\n\nfunction salida(caso, decision, marcarRevision) {\n  if (marcarRevision) decision.resultado.requiresHuman = decision.revisar;\n  return {caso, ...decision};\n}\n\nfunction dias(inicio, fin) {\n  return (Date.parse(fin + 'T00:00:00Z') - Date.parse(inicio + 'T00:00:00Z')) / 86400000;\n}\n\nconst regla = d => {\n      const daysLeft = dias(d.hoy, d.vence);\n      const vigente = daysLeft >= 0 && daysLeft <= 30;\n      const draft = vigente ? 'El acuerdo con ' + d.cliente + ' vence el ' + d.vence + '. Registramos ' + d.entregas + ' entregas en el período.' : '';\n      return decidir({client: d.cliente, daysLeft, draft}, vigente ? 'Confirmar el valor actualizado con el ejecutivo antes de enviar.' : 'Revisar la vigencia del contrato.', '');\n    };\nconst lote = new Map();\nreturn $input.all().map(({json}, i) => ({\n  json: salida(json.caso, regla(json, lote), true),\n  pairedItem: {item: i}\n}));"
+      }
+    },
+    {
+      "id": "decision",
+      "name": "¿Necesita revisión?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        680,
+        160
+      ],
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "revision",
+              "leftValue": "={{ $json.revisar }}",
+              "rightValue": "",
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      }
+    },
+    {
+      "id": "revisar",
+      "name": "Bandeja de revisión",
+      "type": "n8n-nodes-base.noOp",
+      "typeVersion": 1,
+      "position": [
+        920,
+        70
+      ],
+      "parameters": {}
+    },
+    {
+      "id": "listo",
+      "name": "Resultado del ejercicio",
+      "type": "n8n-nodes-base.noOp",
+      "typeVersion": 1,
+      "position": [
+        920,
+        250
+      ],
+      "parameters": {}
+    },
+    {
+      "id": "guia",
+      "name": "Del ejercicio a tu operación",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        0,
+        -320
+      ],
+      "parameters": {
+        "width": 620,
+        "height": 395,
+        "content": "## Cómo probar este flujo\nEjecutá el disparador manual. Abrí cada salida y compará los campos caso, motivo y resultado. Cambiá una entrada en Datos ficticios y repetí.\n\n**Para conectarlo a tu operación**\n\nConsultá el contrato vigente y las entregas aprobadas. El ejecutivo de cuenta verifica el importe y autoriza la propuesta.\n\n**Control del caso**\n\nEl ejecutivo siempre revisa montos actualizados antes de enviar la renovación."
+      }
+    }
+  ],
+  "connections": {
+    "Iniciar práctica": {
+      "main": [
+        [
+          {
+            "node": "Datos ficticios",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Datos ficticios": {
+      "main": [
+        [
+          {
+            "node": "Aplicar reglas del caso",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Aplicar reglas del caso": {
+      "main": [
+        [
+          {
+            "node": "¿Necesita revisión?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "¿Necesita revisión?": {
+      "main": [
+        [
+          {
+            "node": "Bandeja de revisión",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Resultado del ejercicio",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1",
+    "timezone": "America/Argentina/Buenos_Aires"
+  },
+  "meta": {
+    "templateCredsSetupCompleted": false
+  }
+}

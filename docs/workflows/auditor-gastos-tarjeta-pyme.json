@@ -1,0 +1,178 @@
+{
+  "name": "Práctica · Control mensual de suscripciones y gastos recurrentes en resumen de tarjeta",
+  "active": false,
+  "nodes": [
+    {
+      "id": "inicio",
+      "name": "Iniciar práctica",
+      "type": "n8n-nodes-base.manualTrigger",
+      "typeVersion": 1,
+      "position": [
+        0,
+        160
+      ],
+      "parameters": {}
+    },
+    {
+      "id": "datos",
+      "name": "Datos ficticios",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        220,
+        160
+      ],
+      "parameters": {
+        "mode": "runOnceForAllItems",
+        "language": "javaScript",
+        "jsCode": "// Editá un dato y volvé a ejecutar el flujo completo.\nconst casos = [\n  {\n    \"caso\": \"Licencias conocidas\",\n    \"movimientos\": [\n      {\n        \"comercio\": \"Editor\",\n        \"moneda\": \"USD\",\n        \"monto\": 10\n      },\n      {\n        \"comercio\": \"Correo\",\n        \"moneda\": \"ARS\",\n        \"monto\": 2000\n      }\n    ],\n    \"anteriores\": {\n      \"EDITOR/USD\": 10,\n      \"CORREO/ARS\": 2100\n    }\n  },\n  {\n    \"caso\": \"Suscripción nueva\",\n    \"movimientos\": [\n      {\n        \"comercio\": \"Otro\",\n        \"moneda\": \"USD\",\n        \"monto\": 15\n      }\n    ],\n    \"anteriores\": {\n      \"EDITOR/USD\": 10,\n      \"CORREO/ARS\": 2100\n    }\n  }\n];\nreturn casos.map(json => ({json}));"
+      }
+    },
+    {
+      "id": "control",
+      "name": "Aplicar reglas del caso",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        450,
+        160
+      ],
+      "parameters": {
+        "mode": "runOnceForAllItems",
+        "language": "javaScript",
+        "jsCode": "function decidir(resultado, problema, acierto) {\n  return {resultado, revisar: Boolean(problema), motivo: problema || acierto};\n}\n\nfunction salida(caso, decision, marcarRevision) {\n  if (marcarRevision) decision.resultado.requiresHuman = decision.revisar;\n  return {caso, ...decision};\n}\n\nconst regla = d => {\n      const anomalies = [], vistos = new Set();\n      let totalUsd = 0, totalArs = 0;\n      for (const m of d.movimientos) {\n        if (m.moneda === 'USD') totalUsd += m.monto;\n        if (m.moneda === 'ARS') totalArs += m.monto;\n        const clave = m.comercio.trim().toUpperCase() + '/' + m.moneda;\n        const anterior = d.anteriores[clave];\n        const motivo = vistos.has(clave) ? 'comercio repetido' : anterior == null ? 'cargo desconocido' : m.monto > anterior * 1.15 ? 'aumento superior al 15 %' : '';\n        if (motivo) anomalies.push({comercio: m.comercio, motivo});\n        vistos.add(clave);\n      }\n      return decidir({totalUsd, totalArs, anomalies}, anomalies.length > 0 && 'Pedir revisión de los cargos señalados.', 'Totales separados por moneda y cargos conocidos.');\n    };\nconst lote = new Map();\nreturn $input.all().map(({json}, i) => ({\n  json: salida(json.caso, regla(json, lote), true),\n  pairedItem: {item: i}\n}));"
+      }
+    },
+    {
+      "id": "decision",
+      "name": "¿Necesita revisión?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        680,
+        160
+      ],
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "revision",
+              "leftValue": "={{ $json.revisar }}",
+              "rightValue": "",
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      }
+    },
+    {
+      "id": "revisar",
+      "name": "Bandeja de revisión",
+      "type": "n8n-nodes-base.noOp",
+      "typeVersion": 1,
+      "position": [
+        920,
+        70
+      ],
+      "parameters": {}
+    },
+    {
+      "id": "listo",
+      "name": "Resultado del ejercicio",
+      "type": "n8n-nodes-base.noOp",
+      "typeVersion": 1,
+      "position": [
+        920,
+        250
+      ],
+      "parameters": {}
+    },
+    {
+      "id": "guia",
+      "name": "Del ejercicio a tu operación",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        0,
+        -320
+      ],
+      "parameters": {
+        "width": 620,
+        "height": 395,
+        "content": "## Cómo probar este flujo\nEjecutá el disparador manual. Abrí cada salida y compará los campos caso, motivo y resultado. Cambiá una entrada en Datos ficticios y repetí.\n\n**Para conectarlo a tu operación**\n\nNormalizá comercio y moneda en ambos extractos antes de comparar. El responsable confirma los cargos repetidos o desconocidos con el emisor.\n\n**Control del caso**\n\nDestacar cargos desconocidos para revisión inmediata del responsable financiero."
+      }
+    }
+  ],
+  "connections": {
+    "Iniciar práctica": {
+      "main": [
+        [
+          {
+            "node": "Datos ficticios",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Datos ficticios": {
+      "main": [
+        [
+          {
+            "node": "Aplicar reglas del caso",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Aplicar reglas del caso": {
+      "main": [
+        [
+          {
+            "node": "¿Necesita revisión?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "¿Necesita revisión?": {
+      "main": [
+        [
+          {
+            "node": "Bandeja de revisión",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Resultado del ejercicio",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1",
+    "timezone": "America/Argentina/Buenos_Aires"
+  },
+  "meta": {
+    "templateCredsSetupCompleted": false
+  }
+}

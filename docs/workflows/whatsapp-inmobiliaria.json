@@ -1,0 +1,178 @@
+{
+  "name": "Práctica · Triage de consultas de alquiler por WhatsApp para inmobiliarias",
+  "active": false,
+  "nodes": [
+    {
+      "id": "inicio",
+      "name": "Iniciar práctica",
+      "type": "n8n-nodes-base.manualTrigger",
+      "typeVersion": 1,
+      "position": [
+        0,
+        160
+      ],
+      "parameters": {}
+    },
+    {
+      "id": "datos",
+      "name": "Datos ficticios",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        220,
+        160
+      ],
+      "parameters": {
+        "mode": "runOnceForAllItems",
+        "language": "javaScript",
+        "jsCode": "// Editá un dato y volvé a ejecutar el flujo completo.\nconst casos = [\n  {\n    \"caso\": \"Departamento disponible\",\n    \"texto\": \"Busco alquilar en Caballito desde diciembre\",\n    \"barrio\": \"Caballito\",\n    \"presupuestoArs\": 480000,\n    \"confidence\": 0.94,\n    \"inmuebles\": [\n      {\n        \"barrio\": \"Caballito\",\n        \"precioArs\": 455000,\n        \"codigo\": \"C-14\",\n        \"disponible\": true\n      }\n    ]\n  },\n  {\n    \"caso\": \"Negociación de cláusula\",\n    \"texto\": \"Quisiera una rebaja y revisar la cláusula legal\",\n    \"barrio\": \"Caballito\",\n    \"presupuestoArs\": 480000,\n    \"confidence\": 0.94,\n    \"inmuebles\": [\n      {\n        \"barrio\": \"Caballito\",\n        \"precioArs\": 455000,\n        \"codigo\": \"C-14\",\n        \"disponible\": true\n      }\n    ]\n  },\n  {\n    \"caso\": \"Transcripción incierta\",\n    \"texto\": \"Busco alquilar en Caballito desde diciembre\",\n    \"barrio\": \"Caballito\",\n    \"presupuestoArs\": 480000,\n    \"confidence\": 0.68,\n    \"inmuebles\": [\n      {\n        \"barrio\": \"Caballito\",\n        \"precioArs\": 455000,\n        \"codigo\": \"C-14\",\n        \"disponible\": true\n      }\n    ]\n  }\n];\nreturn casos.map(json => ({json}));"
+      }
+    },
+    {
+      "id": "control",
+      "name": "Aplicar reglas del caso",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        450,
+        160
+      ],
+      "parameters": {
+        "mode": "runOnceForAllItems",
+        "language": "javaScript",
+        "jsCode": "function decidir(resultado, problema, acierto) {\n  return {resultado, revisar: Boolean(problema), motivo: problema || acierto};\n}\n\nfunction salida(caso, decision, marcarRevision) {\n  if (marcarRevision) decision.resultado.requiresHuman = decision.revisar;\n  return {caso, ...decision};\n}\n\nconst regla = d => {\n      const intent = /reclamo/i.test(d.texto) ? 'reclamo' : /comprar/i.test(d.texto) ? 'compra' : 'alquiler';\n      const opciones = d.inmuebles.filter(p => p.disponible && p.barrio === d.barrio && p.precioArs <= d.presupuestoArs);\n      const problema = /rebaja|cláusula|contrato|reclamo/i.test(d.texto) || !(d.confidence >= 0.85) || !opciones.length;\n      return decidir({intent, barrio: d.barrio, presupuestoArs: d.presupuestoArs, confidence: d.confidence, opciones: problema ? [] : opciones.map(p => p.codigo)}, problema && 'Consultar al asesor antes de ofrecer una propiedad.', 'Hay una coincidencia disponible dentro del presupuesto.');\n    };\nconst lote = new Map();\nreturn $input.all().map(({json}, i) => ({\n  json: salida(json.caso, regla(json, lote), true),\n  pairedItem: {item: i}\n}));"
+      }
+    },
+    {
+      "id": "decision",
+      "name": "¿Necesita revisión?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        680,
+        160
+      ],
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "revision",
+              "leftValue": "={{ $json.revisar }}",
+              "rightValue": "",
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      }
+    },
+    {
+      "id": "revisar",
+      "name": "Bandeja de revisión",
+      "type": "n8n-nodes-base.noOp",
+      "typeVersion": 1,
+      "position": [
+        920,
+        70
+      ],
+      "parameters": {}
+    },
+    {
+      "id": "listo",
+      "name": "Resultado del ejercicio",
+      "type": "n8n-nodes-base.noOp",
+      "typeVersion": 1,
+      "position": [
+        920,
+        250
+      ],
+      "parameters": {}
+    },
+    {
+      "id": "guia",
+      "name": "Del ejercicio a tu operación",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        0,
+        -320
+      ],
+      "parameters": {
+        "width": 620,
+        "height": 395,
+        "content": "## Cómo probar este flujo\nEjecutá el disparador manual. Abrí cada salida y compará los campos caso, motivo y resultado. Cambiá una entrada en Datos ficticios y repetí.\n\n**Para conectarlo a tu operación**\n\nRecibí el mensaje con WhatsApp Cloud y cruzá la zona, el presupuesto y la disponibilidad contra el inventario actualizado antes de ofrecer una visita.\n\n**Control del caso**\n\nEscalar si confidence < 0,85 o si piden rebaja / cláusula legal."
+      }
+    }
+  ],
+  "connections": {
+    "Iniciar práctica": {
+      "main": [
+        [
+          {
+            "node": "Datos ficticios",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Datos ficticios": {
+      "main": [
+        [
+          {
+            "node": "Aplicar reglas del caso",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Aplicar reglas del caso": {
+      "main": [
+        [
+          {
+            "node": "¿Necesita revisión?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "¿Necesita revisión?": {
+      "main": [
+        [
+          {
+            "node": "Bandeja de revisión",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Resultado del ejercicio",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1",
+    "timezone": "America/Argentina/Buenos_Aires"
+  },
+  "meta": {
+    "templateCredsSetupCompleted": false
+  }
+}

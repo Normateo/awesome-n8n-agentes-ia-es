@@ -1,0 +1,178 @@
+{
+  "name": "Práctica · Recepción y validación de pedidos mayoristas desde WhatsApp o planilla",
+  "active": false,
+  "nodes": [
+    {
+      "id": "inicio",
+      "name": "Iniciar práctica",
+      "type": "n8n-nodes-base.manualTrigger",
+      "typeVersion": 1,
+      "position": [
+        0,
+        160
+      ],
+      "parameters": {}
+    },
+    {
+      "id": "datos",
+      "name": "Datos ficticios",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        220,
+        160
+      ],
+      "parameters": {
+        "mode": "runOnceForAllItems",
+        "language": "javaScript",
+        "jsCode": "// Editá un dato y volvé a ejecutar el flujo completo.\nconst casos = [\n  {\n    \"caso\": \"Caja de doce\",\n    \"pedido\": [\n      {\n        \"sku\": \"A-12\",\n        \"qty\": 12\n      }\n    ],\n    \"catalogo\": {\n      \"A-12\": {\n        \"min\": 6,\n        \"stock\": 18,\n        \"precio\": 1000,\n        \"ivaPct\": 21\n      }\n    }\n  },\n  {\n    \"caso\": \"SKU ajeno al catálogo\",\n    \"pedido\": [\n      {\n        \"sku\": \"Z-11\",\n        \"qty\": 12\n      }\n    ],\n    \"catalogo\": {\n      \"A-12\": {\n        \"min\": 6,\n        \"stock\": 18,\n        \"precio\": 1000,\n        \"ivaPct\": 21\n      }\n    }\n  }\n];\nreturn casos.map(json => ({json}));"
+      }
+    },
+    {
+      "id": "control",
+      "name": "Aplicar reglas del caso",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        450,
+        160
+      ],
+      "parameters": {
+        "mode": "runOnceForAllItems",
+        "language": "javaScript",
+        "jsCode": "function decidir(resultado, problema, acierto) {\n  return {resultado, revisar: Boolean(problema), motivo: problema || acierto};\n}\n\nfunction salida(caso, decision, marcarRevision) {\n  if (marcarRevision) decision.resultado.requiresHuman = decision.revisar;\n  return {caso, ...decision};\n}\n\nconst regla = d => {\n      const missingSkus = [], items = [];\n      let valido = true;\n      for (const p of d.pedido) {\n        const prod = Object.hasOwn(d.catalogo, p.sku) ? d.catalogo[p.sku] : null;\n        if (!prod) { missingSkus.push(p.sku); continue; }\n        if (!Number.isInteger(p.qty) || p.qty <= 0 || p.qty % prod.min !== 0 || p.qty > prod.stock) valido = false;\n        items.push({sku: p.sku, cantidad: p.qty, subtotalConIvaArs: Math.round(p.qty * prod.precio * (100 + prod.ivaPct)) / 100});\n      }\n      const aceptable = valido && !missingSkus.length && items.length > 0;\n      return decidir({items, missingSkus, totalArs: aceptable ? items.reduce((s, p) => s + p.subtotalConIvaArs, 0) : 0}, !aceptable && 'Consultar códigos, stock o múltiplos con el responsable mayorista.', 'Cotización preliminar calculada, con IVA de práctica.');\n    };\nconst lote = new Map();\nreturn $input.all().map(({json}, i) => ({\n  json: salida(json.caso, regla(json, lote), true),\n  pairedItem: {item: i}\n}));"
+      }
+    },
+    {
+      "id": "decision",
+      "name": "¿Necesita revisión?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        680,
+        160
+      ],
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "revision",
+              "leftValue": "={{ $json.revisar }}",
+              "rightValue": "",
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      }
+    },
+    {
+      "id": "revisar",
+      "name": "Bandeja de revisión",
+      "type": "n8n-nodes-base.noOp",
+      "typeVersion": 1,
+      "position": [
+        920,
+        70
+      ],
+      "parameters": {}
+    },
+    {
+      "id": "listo",
+      "name": "Resultado del ejercicio",
+      "type": "n8n-nodes-base.noOp",
+      "typeVersion": 1,
+      "position": [
+        920,
+        250
+      ],
+      "parameters": {}
+    },
+    {
+      "id": "guia",
+      "name": "Del ejercicio a tu operación",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        0,
+        -320
+      ],
+      "parameters": {
+        "width": 620,
+        "height": 395,
+        "content": "## Cómo probar este flujo\nEjecutá el disparador manual. Abrí cada salida y compará los campos caso, motivo y resultado. Cambiá una entrada en Datos ficticios y repetí.\n\n**Para conectarlo a tu operación**\n\nConectá catálogo, mínimos, stock, precio y alícuota aprobados. El responsable confirma la orden y las condiciones de entrega.\n\n**Control del caso**\n\nEscalar automáticamente si un SKU no existe en el catálogo maestro."
+      }
+    }
+  ],
+  "connections": {
+    "Iniciar práctica": {
+      "main": [
+        [
+          {
+            "node": "Datos ficticios",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Datos ficticios": {
+      "main": [
+        [
+          {
+            "node": "Aplicar reglas del caso",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Aplicar reglas del caso": {
+      "main": [
+        [
+          {
+            "node": "¿Necesita revisión?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "¿Necesita revisión?": {
+      "main": [
+        [
+          {
+            "node": "Bandeja de revisión",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Resultado del ejercicio",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1",
+    "timezone": "America/Argentina/Buenos_Aires"
+  },
+  "meta": {
+    "templateCredsSetupCompleted": false
+  }
+}

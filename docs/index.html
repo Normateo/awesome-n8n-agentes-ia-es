@@ -1,0 +1,571 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Flujos de n8n + Agentes IA en español listos para importar · Normateo Open Source</title>
+<meta name="description" content="Descarga cualquier archivo .json con datos de prueba, validación determinista y compuerta humana, o prueba el simulador gratuito en tu navegador." />
+<style>
+  :root { --paper:#fff; --surface:#f4f6fc; --ink:#141b30; --muted:#48546c; --brand:#303fa9; --accent-soft:#eef0ff; --line:#d9dfed; --ok:#186347; }
+  * { box-sizing:border-box; margin:0; padding:0; }
+  body { font-family: system-ui, -apple-system, "Segoe UI", sans-serif; background:var(--surface); color:var(--ink); line-height:1.55; }
+  .wrap { max-width:1080px; margin:0 auto; padding:28px 20px 64px; }
+  header { background:var(--paper); border:1px solid var(--line); border-radius:20px; padding:32px; margin-bottom:24px; }
+  .eyebrow { display:inline-block; font:700 12px/1 ui-monospace, monospace; text-transform:uppercase; letter-spacing:.06em; color:var(--brand); background:var(--accent-soft); padding:6px 12px; border-radius:999px; margin-bottom:14px; }
+  h1 { font-size:clamp(1.75rem, 3.6vw, 2.6rem); letter-spacing:-.04em; line-height:1.08; margin-bottom:12px; }
+  .sub { color:var(--muted); max-width:66ch; margin-bottom:20px; }
+  .actions { display:flex; flex-wrap:wrap; gap:10px; }
+  .btn { display:inline-flex; align-items:center; gap:8px; padding:11px 18px; border-radius:10px; font-weight:700; text-decoration:none; font-size:.94rem; }
+  .btn-primary { background:var(--brand); color:#fff; }
+  .btn-outline { background:var(--paper); color:var(--ink); border:1px solid var(--line); }
+  .toolbar { display:flex; flex-wrap:wrap; gap:10px; margin-bottom:18px; }
+  .toolbar input, .toolbar select { padding:11px 14px; border-radius:10px; border:1px solid var(--line); background:#fff; font:inherit; min-width:220px; }
+  .toolbar input { flex:1; }
+  .grid { display:grid; grid-template-columns:repeat(auto-fill, minmax(300px, 1fr)); gap:16px; }
+  .card { background:#fff; border:1px solid var(--line); border-radius:16px; padding:20px; display:flex; flex-direction:column; justify-content:space-between; gap:12px; }
+  .card h2 { font-size:1.08rem; letter-spacing:-.02em; line-height:1.25; }
+  .card p { font-size:.9rem; color:var(--muted); }
+  .tag { display:inline-block; font:700 11px/1 ui-monospace, monospace; text-transform:uppercase; background:var(--accent-soft); color:var(--brand); padding:4px 9px; border-radius:6px; margin-bottom:6px; }
+  .code { font:600 12.5px/1.45 ui-monospace, monospace; background:#141b30; color:#eef2ff; padding:10px 12px; border-radius:10px; overflow-x:auto; white-space:pre-wrap; word-break:break-word; }
+  .card-links { display:flex; flex-wrap:wrap; gap:12px; padding-top:10px; border-top:1px solid var(--line); font-size:.88rem; font-weight:700; }
+  .card-links a { color:var(--brand); text-decoration:none; }
+  .card-links a:hover { text-decoration:underline; }
+  footer { margin-top:42px; text-align:center; color:var(--muted); font-size:.86rem; }
+  footer a { color:var(--brand); font-weight:700; text-decoration:none; }
+  [hidden] { display:none !important; }
+</style>
+</head>
+<body>
+  <div class="wrap">
+    <header>
+      <span class="eyebrow">Open Source · 36 flujos n8n</span>
+      <h1>Flujos de n8n + Agentes IA en español listos para importar</h1>
+      <p class="sub">Descarga cualquier archivo .json con datos de prueba, validación determinista y compuerta humana, o prueba el simulador gratuito en tu navegador.</p>
+      <div class="actions">
+        <a class="btn btn-primary" href="https://normateo.com/recursos/n8n/?utm_source=github&amp;utm_medium=oss&amp;utm_campaign=awesome-n8n-pages">Abrir generador n8n en vivo →</a>
+        <a class="btn btn-outline" href="https://normateo.com/recursos/?utm_source=github&amp;utm_medium=oss&amp;utm_campaign=github-pages">Ver los 19 laboratorios gratis</a>
+      </div>
+    </header>
+    
+      <div class="toolbar">
+        <input id="q" type="search" placeholder="Buscar flujo (WhatsApp, facturas, Mercado Libre, CRM, Telegram…)" aria-label="Buscar flujos" />
+        <select id="ch" aria-label="Filtrar por canal">
+          <option value="">Todos los canales (36)</option>
+          <option value="email">email</option><option value="mercadolibre">mercadolibre</option><option value="sheets">sheets</option><option value="webhook">webhook</option><option value="whatsapp">whatsapp</option>
+        </select>
+      </div>
+      <div class="grid" id="grid"><article class="card" data-channel="whatsapp" data-q="triage de consultas de alquiler por whatsapp para inmobiliarias clasifica consultas entrantes por barrio, presupuesto y fecha de mudanza, responde propiedades vigentes y deriva negociaciones a un asesor humano. whatsapp escalar si confidence &lt; 0,85 o si piden rebaja / cláusula legal.">
+      <div>
+        <span class="tag">whatsapp</span>
+        <h2>Triage de consultas de alquiler por WhatsApp para inmobiliarias</h2>
+        <p>Clasifica consultas entrantes por barrio, presupuesto y fecha de mudanza, responde propiedades vigentes y deriva negociaciones a un asesor humano.</p>
+      </div>
+      <div>
+        <p style="font-size:.82rem;margin-bottom:10px;"><strong>Guardrail:</strong> Escalar si confidence &lt; 0,85 o si piden rebaja / cláusula legal.</p>
+        <div class="card-links">
+          <a href="./workflows/whatsapp-inmobiliaria.json" download>Descargar .json ↓</a>
+          <a href="https://normateo.com/recursos/n8n/plantillas/whatsapp-inmobiliaria/?utm_source=github&amp;utm_medium=oss&amp;utm_campaign=awesome-n8n-es">Simulador y guía →</a>
+        </div>
+      </div>
+    </article>
+<article class="card" data-channel="email" data-q="extractor automático de facturas pdf (facturación electrónica) a google sheets lee comprobantes pdf recibidos por correo, verifica duplicados por hash sha-256, extrae cuit/fecha/iva/total y alerta si la aritmética no cuadra. email escalar si neto + iva difiere más de $10 moneda local del total o falta cuit de 11 dígitos.">
+      <div>
+        <span class="tag">email</span>
+        <h2>Extractor automático de facturas PDF (facturación electrónica) a Google Sheets</h2>
+        <p>Lee comprobantes PDF recibidos por correo, verifica duplicados por hash SHA-256, extrae CUIT/fecha/IVA/total y alerta si la aritmética no cuadra.</p>
+      </div>
+      <div>
+        <p style="font-size:.82rem;margin-bottom:10px;"><strong>Guardrail:</strong> Escalar si neto + IVA difiere más de $10 moneda local del total o falta CUIT de 11 dígitos.</p>
+        <div class="card-links">
+          <a href="./workflows/facturas-pdf-google-sheets.json" download>Descargar .json ↓</a>
+          <a href="https://normateo.com/recursos/n8n/plantillas/facturas-pdf-google-sheets/?utm_source=github&amp;utm_medium=oss&amp;utm_campaign=awesome-n8n-es">Simulador y guía →</a>
+        </div>
+      </div>
+    </article>
+<article class="card" data-channel="mercadolibre" data-q="respuesta asistida de preguntas de mercado libre con stock real cruza cada pregunta contra tu tabla real de stock y medidas, bloquea teléfonos o urls prohibidas y escala reclamos o pedidos mayoristas. mercadolibre prohibido responder si contiene teléfonos/urls o menciona reclamo o devolución.">
+      <div>
+        <span class="tag">mercadolibre</span>
+        <h2>Respuesta asistida de preguntas de Mercado Libre con stock real</h2>
+        <p>Cruza cada pregunta contra tu tabla real de stock y medidas, bloquea teléfonos o URLs prohibidas y escala reclamos o pedidos mayoristas.</p>
+      </div>
+      <div>
+        <p style="font-size:.82rem;margin-bottom:10px;"><strong>Guardrail:</strong> Prohibido responder si contiene teléfonos/URLs o menciona reclamo o devolución.</p>
+        <div class="card-links">
+          <a href="./workflows/preguntas-mercado-libre-stock.json" download>Descargar .json ↓</a>
+          <a href="https://normateo.com/recursos/n8n/plantillas/preguntas-mercado-libre-stock/?utm_source=github&amp;utm_medium=oss&amp;utm_campaign=awesome-n8n-es">Simulador y guía →</a>
+        </div>
+      </div>
+    </article>
+<article class="card" data-channel="webhook" data-q="calificador de leads desde comentarios y dms de instagram a crm captura comentarios con palabra clave en reels, envía recurso gratuito por private reply y guarda el lead calificado en sheets o crm. webhook enviar máximo 1 private reply por usuario y publicación dentro de la ventana oficial.">
+      <div>
+        <span class="tag">webhook</span>
+        <h2>Calificador de leads desde comentarios y DMs de Instagram a CRM</h2>
+        <p>Captura comentarios con palabra clave en Reels, envía recurso gratuito por Private Reply y guarda el lead calificado en Sheets o CRM.</p>
+      </div>
+      <div>
+        <p style="font-size:.82rem;margin-bottom:10px;"><strong>Guardrail:</strong> Enviar máximo 1 Private Reply por usuario y publicación dentro de la ventana oficial.</p>
+        <div class="card-links">
+          <a href="./workflows/leads-instagram-dm-crm.json" download>Descargar .json ↓</a>
+          <a href="https://normateo.com/recursos/n8n/plantillas/leads-instagram-dm-crm/?utm_source=github&amp;utm_medium=oss&amp;utm_campaign=awesome-n8n-es">Simulador y guía →</a>
+        </div>
+      </div>
+    </article>
+<article class="card" data-channel="webhook" data-q="conciliación y alerta automática de cobros de mercado pago a telegram recibe webhooks de pago, verifica estado real consultando la api de mercado pago (nunca confía solo en el payload) y notifica neto acreditado. webhook nunca acreditar un acceso sin re-consultar el pago directamente contra la api de mercado pago.">
+      <div>
+        <span class="tag">webhook</span>
+        <h2>Conciliación y alerta automática de cobros de Mercado Pago a Telegram</h2>
+        <p>Recibe webhooks de pago, verifica estado real consultando la API de Mercado Pago (nunca confía solo en el payload) y notifica neto acreditado.</p>
+      </div>
+      <div>
+        <p style="font-size:.82rem;margin-bottom:10px;"><strong>Guardrail:</strong> Nunca acreditar un acceso sin re-consultar el pago directamente contra la API de Mercado Pago.</p>
+        <div class="card-links">
+          <a href="./workflows/alertas-pagos-mercado-pago.json" download>Descargar .json ↓</a>
+          <a href="https://normateo.com/recursos/n8n/plantillas/alertas-pagos-mercado-pago/?utm_source=github&amp;utm_medium=oss&amp;utm_campaign=awesome-n8n-es">Simulador y guía →</a>
+        </div>
+      </div>
+    </article>
+<article class="card" data-channel="whatsapp" data-q="confirmación y reprogramación de turnos médicos por whatsapp envía recordatorios 24h antes, interpreta respuestas naturales («sí voy», «necesito pasar al jueves») y actualiza la agenda evitando ausencias. whatsapp si menciona urgencia clínica o síntomas, derivar inmediatamente a recepción humana.">
+      <div>
+        <span class="tag">whatsapp</span>
+        <h2>Confirmación y reprogramación de turnos médicos por WhatsApp</h2>
+        <p>Envía recordatorios 24h antes, interpreta respuestas naturales («sí voy», «necesito pasar al jueves») y actualiza la agenda evitando ausencias.</p>
+      </div>
+      <div>
+        <p style="font-size:.82rem;margin-bottom:10px;"><strong>Guardrail:</strong> Si menciona urgencia clínica o síntomas, derivar inmediatamente a recepción humana.</p>
+        <div class="card-links">
+          <a href="./workflows/turnos-medicos-whatsapp.json" download>Descargar .json ↓</a>
+          <a href="https://normateo.com/recursos/n8n/plantillas/turnos-medicos-whatsapp/?utm_source=github&amp;utm_medium=oss&amp;utm_campaign=awesome-n8n-es">Simulador y guía →</a>
+        </div>
+      </div>
+    </article>
+<article class="card" data-channel="email" data-q="clasificador de tickets de soporte y reclamos posventa por correo prioriza tickets por urgencia, identifica número de pedido automáticamente, redacta borrador con política vigente y alerta reclamos críticos. email ningún reembolso o nota de crédito se ejecuta sin aprobación humana explícita.">
+      <div>
+        <span class="tag">email</span>
+        <h2>Clasificador de tickets de soporte y reclamos posventa por correo</h2>
+        <p>Prioriza tickets por urgencia, identifica número de pedido automáticamente, redacta borrador con política vigente y alerta reclamos críticos.</p>
+      </div>
+      <div>
+        <p style="font-size:.82rem;margin-bottom:10px;"><strong>Guardrail:</strong> Ningún reembolso o nota de crédito se ejecuta sin aprobación humana explícita.</p>
+        <div class="card-links">
+          <a href="./workflows/triage-reclamos-posventa.json" download>Descargar .json ↓</a>
+          <a href="https://normateo.com/recursos/n8n/plantillas/triage-reclamos-posventa/?utm_source=github&amp;utm_medium=oss&amp;utm_campaign=awesome-n8n-es">Simulador y guía →</a>
+        </div>
+      </div>
+    </article>
+<article class="card" data-channel="sheets" data-q="reporte ejecutivo diario de ventas y caja a telegram a las 20 hs consolida ventas del día, calcula ticket promedio y margen neto en moneda local, detecta caídas atípicas y envía resumen breve al dueño. sheets todos los totales y porcentajes se calculan en nodo code; la ia solo redacta conclusiones.">
+      <div>
+        <span class="tag">sheets</span>
+        <h2>Reporte ejecutivo diario de ventas y caja a Telegram a las 20 hs</h2>
+        <p>Consolida ventas del día, calcula ticket promedio y margen neto en moneda local, detecta caídas atípicas y envía resumen breve al dueño.</p>
+      </div>
+      <div>
+        <p style="font-size:.82rem;margin-bottom:10px;"><strong>Guardrail:</strong> Todos los totales y porcentajes se calculan en nodo Code; la IA solo redacta conclusiones.</p>
+        <div class="card-links">
+          <a href="./workflows/resumen-diario-ventas-telegram.json" download>Descargar .json ↓</a>
+          <a href="https://normateo.com/recursos/n8n/plantillas/resumen-diario-ventas-telegram/?utm_source=github&amp;utm_medium=oss&amp;utm_campaign=awesome-n8n-es">Simulador y guía →</a>
+        </div>
+      </div>
+    </article>
+<article class="card" data-channel="email" data-q="conciliación automática de extractos bancarios csv contra facturas normaliza fechas y decimales hispanohablante (coma/punto), cruza transferencias contra facturas pendientes y lista diferencias exactas en centavos. email nunca redondear centavos ni dar por pagada una factura sin coincidencia exacta o revisión humana.">
+      <div>
+        <span class="tag">email</span>
+        <h2>Conciliación automática de extractos bancarios CSV contra facturas</h2>
+        <p>Normaliza fechas y decimales hispanohablante (coma/punto), cruza transferencias contra facturas pendientes y lista diferencias exactas en centavos.</p>
+      </div>
+      <div>
+        <p style="font-size:.82rem;margin-bottom:10px;"><strong>Guardrail:</strong> Nunca redondear centavos ni dar por pagada una factura sin coincidencia exacta o revisión humana.</p>
+        <div class="card-links">
+          <a href="./workflows/conciliacion-csv-bancaria.json" download>Descargar .json ↓</a>
+          <a href="https://normateo.com/recursos/n8n/plantillas/conciliacion-csv-bancaria/?utm_source=github&amp;utm_medium=oss&amp;utm_campaign=awesome-n8n-es">Simulador y guía →</a>
+        </div>
+      </div>
+    </article>
+<article class="card" data-channel="webhook" data-q="calificador de consultas b2b desde formulario web hacia equipo comercial enriquece consultas de empresas, detecta tamaño de equipo y urgencia, asigna plan sugerido y arma borrador de propuesta personalizada. webhook no enviar cotización formal sin revisión si piden integraciones o condiciones especiales.">
+      <div>
+        <span class="tag">webhook</span>
+        <h2>Calificador de consultas B2B desde formulario web hacia equipo comercial</h2>
+        <p>Enriquece consultas de empresas, detecta tamaño de equipo y urgencia, asigna plan sugerido y arma borrador de propuesta personalizada.</p>
+      </div>
+      <div>
+        <p style="font-size:.82rem;margin-bottom:10px;"><strong>Guardrail:</strong> No enviar cotización formal sin revisión si piden integraciones o condiciones especiales.</p>
+        <div class="card-links">
+          <a href="./workflows/calificador-leads-b2b-web.json" download>Descargar .json ↓</a>
+          <a href="https://normateo.com/recursos/n8n/plantillas/calificador-leads-b2b-web/?utm_source=github&amp;utm_medium=oss&amp;utm_campaign=awesome-n8n-es">Simulador y guía →</a>
+        </div>
+      </div>
+    </article>
+<article class="card" data-channel="email" data-q="recepción y control mensual de comprobantes para estudios contables recibe archivos de clientes, clasifica compras/ventas/extractos en carpetas por cuit y avisa qué documentación falta antes del cierre. email ante comprobantes ilegibles o de otro período fiscal, marcar revisión del contador.">
+      <div>
+        <span class="tag">email</span>
+        <h2>Recepción y control mensual de comprobantes para estudios contables</h2>
+        <p>Recibe archivos de clientes, clasifica compras/ventas/extractos en carpetas por CUIT y avisa qué documentación falta antes del cierre.</p>
+      </div>
+      <div>
+        <p style="font-size:.82rem;margin-bottom:10px;"><strong>Guardrail:</strong> Ante comprobantes ilegibles o de otro período fiscal, marcar revisión del contador.</p>
+        <div class="card-links">
+          <a href="./workflows/onboarding-estudio-contable.json" download>Descargar .json ↓</a>
+          <a href="https://normateo.com/recursos/n8n/plantillas/onboarding-estudio-contable/?utm_source=github&amp;utm_medium=oss&amp;utm_campaign=awesome-n8n-es">Simulador y guía →</a>
+        </div>
+      </div>
+    </article>
+<article class="card" data-channel="sheets" data-q="seguimiento respetuoso de presupuestos comerciales sin respuesta revisa presupuestos enviados hace 3 y 7 días sin respuesta, genera seguimiento personalizado según el servicio cotizado y frena si el cliente responde. sheets máximo 2 seguimientos por presupuesto; suprimir de inmediato ante cualquier respuesta.">
+      <div>
+        <span class="tag">sheets</span>
+        <h2>Seguimiento respetuoso de presupuestos comerciales sin respuesta</h2>
+        <p>Revisa presupuestos enviados hace 3 y 7 días sin respuesta, genera seguimiento personalizado según el servicio cotizado y frena si el cliente responde.</p>
+      </div>
+      <div>
+        <p style="font-size:.82rem;margin-bottom:10px;"><strong>Guardrail:</strong> Máximo 2 seguimientos por presupuesto; suprimir de inmediato ante cualquier respuesta.</p>
+        <div class="card-links">
+          <a href="./workflows/seguimiento-presupuestos-impagos.json" download>Descargar .json ↓</a>
+          <a href="https://normateo.com/recursos/n8n/plantillas/seguimiento-presupuestos-impagos/?utm_source=github&amp;utm_medium=oss&amp;utm_campaign=awesome-n8n-es">Simulador y guía →</a>
+        </div>
+      </div>
+    </article>
+<article class="card" data-channel="sheets" data-q="alertas automáticas de reposición de stock mínimo por sku compara saldo actual contra punto de reposición y velocidad de venta semanal, generando orden sugerida por proveedor. sheets confirmar recuento físico si un sku muestra saldo negativo por error de carga.">
+      <div>
+        <span class="tag">sheets</span>
+        <h2>Alertas automáticas de reposición de stock mínimo por SKU</h2>
+        <p>Compara saldo actual contra punto de reposición y velocidad de venta semanal, generando orden sugerida por proveedor.</p>
+      </div>
+      <div>
+        <p style="font-size:.82rem;margin-bottom:10px;"><strong>Guardrail:</strong> Confirmar recuento físico si un SKU muestra saldo negativo por error de carga.</p>
+        <div class="card-links">
+          <a href="./workflows/alertas-stock-minimo-deposito.json" download>Descargar .json ↓</a>
+          <a href="https://normateo.com/recursos/n8n/plantillas/alertas-stock-minimo-deposito/?utm_source=github&amp;utm_medium=oss&amp;utm_campaign=awesome-n8n-es">Simulador y guía →</a>
+        </div>
+      </div>
+    </article>
+<article class="card" data-channel="whatsapp" data-q="transcripción de notas de voz de vendedores a notas estructuradas en crm recibe audios de calle del equipo comercial, transcribe con gemini multimodal y guarda cliente, próximos pasos y fecha de seguimiento. whatsapp si no se identifica el cliente con certeza &gt;= 0,85, pedir confirmación al vendedor.">
+      <div>
+        <span class="tag">whatsapp</span>
+        <h2>Transcripción de notas de voz de vendedores a notas estructuradas en CRM</h2>
+        <p>Recibe audios de calle del equipo comercial, transcribe con Gemini multimodal y guarda cliente, próximos pasos y fecha de seguimiento.</p>
+      </div>
+      <div>
+        <p style="font-size:.82rem;margin-bottom:10px;"><strong>Guardrail:</strong> Si no se identifica el cliente con certeza &gt;= 0,85, pedir confirmación al vendedor.</p>
+        <div class="card-links">
+          <a href="./workflows/notas-voz-whatsapp-a-crm.json" download>Descargar .json ↓</a>
+          <a href="https://normateo.com/recursos/n8n/plantillas/notas-voz-whatsapp-a-crm/?utm_source=github&amp;utm_medium=oss&amp;utm_campaign=awesome-n8n-es">Simulador y guía →</a>
+        </div>
+      </div>
+    </article>
+<article class="card" data-channel="email" data-q="pre-análisis estructurado de cvs para búsquedas laborales (con control humano) extrae experiencia verificable, herramientas e idioma de cvs recibidos en una matriz comparable sin descartar automáticamente sin revisión humana. email la ia solo organiza información objetiva; la decisión de entrevista siempre es humana.">
+      <div>
+        <span class="tag">email</span>
+        <h2>Pre-análisis estructurado de CVs para búsquedas laborales (con control humano)</h2>
+        <p>Extrae experiencia verificable, herramientas e idioma de CVs recibidos en una matriz comparable sin descartar automáticamente sin revisión humana.</p>
+      </div>
+      <div>
+        <p style="font-size:.82rem;margin-bottom:10px;"><strong>Guardrail:</strong> La IA solo organiza información objetiva; la decisión de entrevista siempre es humana.</p>
+        <div class="card-links">
+          <a href="./workflows/clasificador-cv-rrhh.json" download>Descargar .json ↓</a>
+          <a href="https://normateo.com/recursos/n8n/plantillas/clasificador-cv-rrhh/?utm_source=github&amp;utm_medium=oss&amp;utm_campaign=awesome-n8n-es">Simulador y guía →</a>
+        </div>
+      </div>
+    </article>
+<article class="card" data-channel="webhook" data-q="monitoreo y borrador de respuesta para reseñas de google business detecta nuevas reseñas, agradece reseñas positivas en tono de marca y alerta en segundos cualquier reseña de 1–3 estrellas. webhook reseñas negativas (1 a 3 estrellas) siempre requieren aprobación humana antes de responder.">
+      <div>
+        <span class="tag">webhook</span>
+        <h2>Monitoreo y borrador de respuesta para reseñas de Google Business</h2>
+        <p>Detecta nuevas reseñas, agradece reseñas positivas en tono de marca y alerta en segundos cualquier reseña de 1–3 estrellas.</p>
+      </div>
+      <div>
+        <p style="font-size:.82rem;margin-bottom:10px;"><strong>Guardrail:</strong> Reseñas negativas (1 a 3 estrellas) SIEMPRE requieren aprobación humana antes de responder.</p>
+        <div class="card-links">
+          <a href="./workflows/monitoreo-resenas-google-maps.json" download>Descargar .json ↓</a>
+          <a href="https://normateo.com/recursos/n8n/plantillas/monitoreo-resenas-google-maps/?utm_source=github&amp;utm_medium=oss&amp;utm_campaign=awesome-n8n-es">Simulador y guía →</a>
+        </div>
+      </div>
+    </article>
+<article class="card" data-channel="webhook" data-q="generador de presupuestos en 3 opciones desde brief de cliente convierte el formulario de proyecto de un cliente en cálculo de piso hora + 3 opciones (esencial, estándar, integral) en markdown/pdf. webhook revisar costos externos y plazos antes de despachar la propuesta final al cliente.">
+      <div>
+        <span class="tag">webhook</span>
+        <h2>Generador de presupuestos en 3 opciones desde brief de cliente</h2>
+        <p>Convierte el formulario de proyecto de un cliente en cálculo de piso hora + 3 opciones (Esencial, Estándar, Integral) en Markdown/PDF.</p>
+      </div>
+      <div>
+        <p style="font-size:.82rem;margin-bottom:10px;"><strong>Guardrail:</strong> Revisar costos externos y plazos antes de despachar la propuesta final al cliente.</p>
+        <div class="card-links">
+          <a href="./workflows/cotizador-servicios-freelance.json" download>Descargar .json ↓</a>
+          <a href="https://normateo.com/recursos/n8n/plantillas/cotizador-servicios-freelance/?utm_source=github&amp;utm_medium=oss&amp;utm_campaign=awesome-n8n-es">Simulador y guía →</a>
+        </div>
+      </div>
+    </article>
+<article class="card" data-channel="sheets" data-q="recordatorios automáticos de vencimientos de monotributo y recategorización avisa 5 días antes de cada vencimiento y proyecta facturación acumulada de 12 meses para anticipar cambios de categoría. sheets informar siempre la fecha de tabla vigente y recomendar validación con contador ante cercanía al tope.">
+      <div>
+        <span class="tag">sheets</span>
+        <h2>Recordatorios automáticos de vencimientos de monotributo y recategorización</h2>
+        <p>Avisa 5 días antes de cada vencimiento y proyecta facturación acumulada de 12 meses para anticipar cambios de categoría.</p>
+      </div>
+      <div>
+        <p style="font-size:.82rem;margin-bottom:10px;"><strong>Guardrail:</strong> Informar siempre la fecha de tabla vigente y recomendar validación con contador ante cercanía al tope.</p>
+        <div class="card-links">
+          <a href="./workflows/recordatorio-vencimientos-monotributo.json" download>Descargar .json ↓</a>
+          <a href="https://normateo.com/recursos/n8n/plantillas/recordatorio-vencimientos-monotributo/?utm_source=github&amp;utm_medium=oss&amp;utm_campaign=awesome-n8n-es">Simulador y guía →</a>
+        </div>
+      </div>
+    </article>
+<article class="card" data-channel="webhook" data-q="distribución multicanal de artículos nuevos sin copys robóticos cuando publicas una guía nueva, extrae 1 dato comprobable, redacta variantes adaptadas a linkedin/threads/bluesky y registra estado por canal. webhook validar longitud por red y bloquear publicación duplicada por id de campaña.">
+      <div>
+        <span class="tag">webhook</span>
+        <h2>Distribución multicanal de artículos nuevos sin copys robóticos</h2>
+        <p>Cuando publicas una guía nueva, extrae 1 dato comprobable, redacta variantes adaptadas a LinkedIn/Threads/Bluesky y registra estado por canal.</p>
+      </div>
+      <div>
+        <p style="font-size:.82rem;margin-bottom:10px;"><strong>Guardrail:</strong> Validar longitud por red y bloquear publicación duplicada por ID de campaña.</p>
+        <div class="card-links">
+          <a href="./workflows/publicacion-blog-a-redes.json" download>Descargar .json ↓</a>
+          <a href="https://normateo.com/recursos/n8n/plantillas/publicacion-blog-a-redes/?utm_source=github&amp;utm_medium=oss&amp;utm_campaign=awesome-n8n-es">Simulador y guía →</a>
+        </div>
+      </div>
+    </article>
+<article class="card" data-channel="webhook" data-q="conversor de transcripciones de reuniones en minutas con responsables recibe transcripción de meet/zoom, separa decisiones, tareas, responsables y fechas marcando explícitamente [sin dato] cuando falta plazo. webhook prohibido inventar fechas o responsables no mencionados en la transcripción original.">
+      <div>
+        <span class="tag">webhook</span>
+        <h2>Conversor de transcripciones de reuniones en minutas con responsables</h2>
+        <p>Recibe transcripción de Meet/Zoom, separa decisiones, tareas, responsables y fechas marcando explícitamente [Sin dato] cuando falta plazo.</p>
+      </div>
+      <div>
+        <p style="font-size:.82rem;margin-bottom:10px;"><strong>Guardrail:</strong> Prohibido inventar fechas o responsables no mencionados en la transcripción original.</p>
+        <div class="card-links">
+          <a href="./workflows/resumen-reuniones-minuta-acciones.json" download>Descargar .json ↓</a>
+          <a href="https://normateo.com/recursos/n8n/plantillas/resumen-reuniones-minuta-acciones/?utm_source=github&amp;utm_medium=oss&amp;utm_campaign=awesome-n8n-es">Simulador y guía →</a>
+        </div>
+      </div>
+    </article>
+<article class="card" data-channel="email" data-q="control mensual de suscripciones y gastos recurrentes en resumen de tarjeta detecta cargos duplicados, subas sorpresivas en dólares y suscripciones olvidadas a partir del csv/pdf del resumen mensual. email destacar cargos desconocidos para revisión inmediata del responsable financiero.">
+      <div>
+        <span class="tag">email</span>
+        <h2>Control mensual de suscripciones y gastos recurrentes en resumen de tarjeta</h2>
+        <p>Detecta cargos duplicados, subas sorpresivas en dólares y suscripciones olvidadas a partir del CSV/PDF del resumen mensual.</p>
+      </div>
+      <div>
+        <p style="font-size:.82rem;margin-bottom:10px;"><strong>Guardrail:</strong> Destacar cargos desconocidos para revisión inmediata del responsable financiero.</p>
+        <div class="card-links">
+          <a href="./workflows/auditor-gastos-tarjeta-pyme.json" download>Descargar .json ↓</a>
+          <a href="https://normateo.com/recursos/n8n/plantillas/auditor-gastos-tarjeta-pyme/?utm_source=github&amp;utm_medium=oss&amp;utm_campaign=awesome-n8n-es">Simulador y guía →</a>
+        </div>
+      </div>
+    </article>
+<article class="card" data-channel="email" data-q="mesa de ayuda de alumnos con recuperación de acceso y escalado seguro responde consultas frecuentes sobre certificados y primera clase, sin exponer jamás datos de terceros ni emitir reembolsos sin validación. email nunca confirmar compras o datos personales sin sesión o correo verificado.">
+      <div>
+        <span class="tag">email</span>
+        <h2>Mesa de ayuda de alumnos con recuperación de acceso y escalado seguro</h2>
+        <p>Responde consultas frecuentes sobre certificados y primera clase, sin exponer jamás datos de terceros ni emitir reembolsos sin validación.</p>
+      </div>
+      <div>
+        <p style="font-size:.82rem;margin-bottom:10px;"><strong>Guardrail:</strong> Nunca confirmar compras o datos personales sin sesión o correo verificado.</p>
+        <div class="card-links">
+          <a href="./workflows/soporte-academia-cursos-ia.json" download>Descargar .json ↓</a>
+          <a href="https://normateo.com/recursos/n8n/plantillas/soporte-academia-cursos-ia/?utm_source=github&amp;utm_medium=oss&amp;utm_campaign=awesome-n8n-es">Simulador y guía →</a>
+        </div>
+      </div>
+    </article>
+<article class="card" data-channel="webhook" data-q="sincronización de stock entre tiendanube, mercado libre y google sheets al confirmarse una venta en un canal, descuenta stock atómicamente en la hoja maestra y alerta si el saldo llega a 2 unidades. webhook usar order_id único para evitar descontar dos veces el mismo pedido ante reintentos.">
+      <div>
+        <span class="tag">webhook</span>
+        <h2>Sincronización de stock entre Tiendanube, Mercado Libre y Google Sheets</h2>
+        <p>Al confirmarse una venta en un canal, descuenta stock atómicamente en la hoja maestra y alerta si el saldo llega a 2 unidades.</p>
+      </div>
+      <div>
+        <p style="font-size:.82rem;margin-bottom:10px;"><strong>Guardrail:</strong> Usar order_id único para evitar descontar dos veces el mismo pedido ante reintentos.</p>
+        <div class="card-links">
+          <a href="./workflows/inventario-tienda-nube-sheets.json" download>Descargar .json ↓</a>
+          <a href="https://normateo.com/recursos/n8n/plantillas/inventario-tienda-nube-sheets/?utm_source=github&amp;utm_medium=oss&amp;utm_campaign=awesome-n8n-es">Simulador y guía →</a>
+        </div>
+      </div>
+    </article>
+<article class="card" data-channel="webhook" data-q="monitor semanal de cambios de precios y landings de competidores revisa páginas públicas autorizadas por robots.txt una vez por semana, compara cambios reales de oferta y resume hallazgos en markdown. webhook respetar estrictamente robots.txt y límites de frecuencia sin evadir bloqueos.">
+      <div>
+        <span class="tag">webhook</span>
+        <h2>Monitor semanal de cambios de precios y landings de competidores</h2>
+        <p>Revisa páginas públicas autorizadas por robots.txt una vez por semana, compara cambios reales de oferta y resume hallazgos en Markdown.</p>
+      </div>
+      <div>
+        <p style="font-size:.82rem;margin-bottom:10px;"><strong>Guardrail:</strong> Respetar estrictamente robots.txt y límites de frecuencia sin evadir bloqueos.</p>
+        <div class="card-links">
+          <a href="./workflows/digest-competidores-seo.json" download>Descargar .json ↓</a>
+          <a href="https://normateo.com/recursos/n8n/plantillas/digest-competidores-seo/?utm_source=github&amp;utm_medium=oss&amp;utm_campaign=awesome-n8n-es">Simulador y guía →</a>
+        </div>
+      </div>
+    </article>
+<article class="card" data-channel="webhook" data-q="clasificador de respuestas de encuestas de satisfacción y alertas de fuga analiza comentarios abiertos de clientes, agrupa motivos reales de fricción y alerta inmediatamente cualquier puntaje bajo. webhook conservar siempre el denominador total de invitados y respondentes al reportar.">
+      <div>
+        <span class="tag">webhook</span>
+        <h2>Clasificador de respuestas de encuestas de satisfacción y alertas de fuga</h2>
+        <p>Analiza comentarios abiertos de clientes, agrupa motivos reales de fricción y alerta inmediatamente cualquier puntaje bajo.</p>
+      </div>
+      <div>
+        <p style="font-size:.82rem;margin-bottom:10px;"><strong>Guardrail:</strong> Conservar siempre el denominador total de invitados y respondentes al reportar.</p>
+        <div class="card-links">
+          <a href="./workflows/encuestas-nps-seguimiento.json" download>Descargar .json ↓</a>
+          <a href="https://normateo.com/recursos/n8n/plantillas/encuestas-nps-seguimiento/?utm_source=github&amp;utm_medium=oss&amp;utm_campaign=awesome-n8n-es">Simulador y guía →</a>
+        </div>
+      </div>
+    </article>
+<article class="card" data-channel="sheets" data-q="auditor y redactor de títulos y fichas técnicas para mercado libre convierte planilla de proveedor en títulos limpios de &lt;= 60 caracteres sin palabras prohibidas (envío gratis, oferta, promo) y ficha completa. sheets rechazar automáticamente títulos con marcas ajenas, teléfonos o promesas de envío.">
+      <div>
+        <span class="tag">sheets</span>
+        <h2>Auditor y redactor de títulos y fichas técnicas para Mercado Libre</h2>
+        <p>Convierte planilla de proveedor en títulos limpios de &lt;= 60 caracteres sin palabras prohibidas (envío gratis, oferta, promo) y ficha completa.</p>
+      </div>
+      <div>
+        <p style="font-size:.82rem;margin-bottom:10px;"><strong>Guardrail:</strong> Rechazar automáticamente títulos con marcas ajenas, teléfonos o promesas de envío.</p>
+        <div class="card-links">
+          <a href="./workflows/generador-fichas-producto-ml.json" download>Descargar .json ↓</a>
+          <a href="https://normateo.com/recursos/n8n/plantillas/generador-fichas-producto-ml/?utm_source=github&amp;utm_medium=oss&amp;utm_campaign=awesome-n8n-es">Simulador y guía →</a>
+        </div>
+      </div>
+    </article>
+<article class="card" data-channel="sheets" data-q="alertas de renovación de abonos y contratos b2b 30 días antes detecta contratos próximos a vencer, calcula historial de uso y prepara correo personalizado de renovación para el ejecutivo de cuentas. sheets el ejecutivo siempre revisa montos actualizados antes de enviar la renovación.">
+      <div>
+        <span class="tag">sheets</span>
+        <h2>Alertas de renovación de abonos y contratos B2B 30 días antes</h2>
+        <p>Detecta contratos próximos a vencer, calcula historial de uso y prepara correo personalizado de renovación para el ejecutivo de cuentas.</p>
+      </div>
+      <div>
+        <p style="font-size:.82rem;margin-bottom:10px;"><strong>Guardrail:</strong> El ejecutivo siempre revisa montos actualizados antes de enviar la renovación.</p>
+        <div class="card-links">
+          <a href="./workflows/recordatorio-renovacion-clientes.json" download>Descargar .json ↓</a>
+          <a href="https://normateo.com/recursos/n8n/plantillas/recordatorio-renovacion-clientes/?utm_source=github&amp;utm_medium=oss&amp;utm_campaign=awesome-n8n-es">Simulador y guía →</a>
+        </div>
+      </div>
+    </article>
+<article class="card" data-channel="webhook" data-q="seguimiento proactivo de envíos demorados antes de que el cliente reclame detecta paquetes sin movimiento por más de 48 horas, avisa al cliente con transparencia y abre seguimiento interno antes de un reclamo formal. webhook evitar envíos repetidos del mismo estado usando tracking_id + milestone.">
+      <div>
+        <span class="tag">webhook</span>
+        <h2>Seguimiento proactivo de envíos demorados antes de que el cliente reclame</h2>
+        <p>Detecta paquetes sin movimiento por más de 48 horas, avisa al cliente con transparencia y abre seguimiento interno antes de un reclamo formal.</p>
+      </div>
+      <div>
+        <p style="font-size:.82rem;margin-bottom:10px;"><strong>Guardrail:</strong> Evitar envíos repetidos del mismo estado usando tracking_id + milestone.</p>
+        <div class="card-links">
+          <a href="./workflows/control-entregas-logistica.json" download>Descargar .json ↓</a>
+          <a href="https://normateo.com/recursos/n8n/plantillas/control-entregas-logistica/?utm_source=github&amp;utm_medium=oss&amp;utm_campaign=awesome-n8n-es">Simulador y guía →</a>
+        </div>
+      </div>
+    </article>
+<article class="card" data-channel="webhook" data-q="registro de taller gratuito + secuencia de 3 correos con baja en 1 clic valida consentimiento explícito ley 25.326, entrega enlace inmediato y programa recordatorio + resumen posterior con baja firmada hmac. webhook nunca enviar correos promocionales sin casilla de consentimiento explícita ni sin enlace de baja.">
+      <div>
+        <span class="tag">webhook</span>
+        <h2>Registro de taller gratuito + secuencia de 3 correos con baja en 1 clic</h2>
+        <p>Valida consentimiento explícito Ley 25.326, entrega enlace inmediato y programa recordatorio + resumen posterior con baja firmada HMAC.</p>
+      </div>
+      <div>
+        <p style="font-size:.82rem;margin-bottom:10px;"><strong>Guardrail:</strong> Nunca enviar correos promocionales sin casilla de consentimiento explícita ni sin enlace de baja.</p>
+        <div class="card-links">
+          <a href="./workflows/captura-leads-webinar-drip.json" download>Descargar .json ↓</a>
+          <a href="https://normateo.com/recursos/n8n/plantillas/captura-leads-webinar-drip/?utm_source=github&amp;utm_medium=oss&amp;utm_campaign=awesome-n8n-es">Simulador y guía →</a>
+        </div>
+      </div>
+    </article>
+<article class="card" data-channel="webhook" data-q="asistente de redacción de correos laborales en inglés con control de tono recibe borrador en español o inglés básico, corrige falsos amigos y entrega versión clara profesional b2/c1 respetando hechos y horarios. webhook conservar exactamente nombres, cifras, plazos y zona horaria del original.">
+      <div>
+        <span class="tag">webhook</span>
+        <h2>Asistente de redacción de correos laborales en inglés con control de tono</h2>
+        <p>Recibe borrador en español o inglés básico, corrige falsos amigos y entrega versión clara profesional B2/C1 respetando hechos y horarios.</p>
+      </div>
+      <div>
+        <p style="font-size:.82rem;margin-bottom:10px;"><strong>Guardrail:</strong> Conservar exactamente nombres, cifras, plazos y zona horaria del original.</p>
+        <div class="card-links">
+          <a href="./workflows/traductor-soporte-bilingue.json" download>Descargar .json ↓</a>
+          <a href="https://normateo.com/recursos/n8n/plantillas/traductor-soporte-bilingue/?utm_source=github&amp;utm_medium=oss&amp;utm_campaign=awesome-n8n-es">Simulador y guía →</a>
+        </div>
+      </div>
+    </article>
+<article class="card" data-channel="email" data-q="archivado automático y nomenclatura uniforme de reportes mensuales guarda adjuntos mensuales con nombre estándar yyyy-mm-area.xlsx en drive, valida peso y genera índice de control. email rechazar archivos vacíos o corruptos y notificar al emisor para reenvío.">
+      <div>
+        <span class="tag">email</span>
+        <h2>Archivado automático y nomenclatura uniforme de reportes mensuales</h2>
+        <p>Guarda adjuntos mensuales con nombre estándar YYYY-MM-area.xlsx en Drive, valida peso y genera índice de control.</p>
+      </div>
+      <div>
+        <p style="font-size:.82rem;margin-bottom:10px;"><strong>Guardrail:</strong> Rechazar archivos vacíos o corruptos y notificar al emisor para reenvío.</p>
+        <div class="card-links">
+          <a href="./workflows/backup-reportes-mensuales-drive.json" download>Descargar .json ↓</a>
+          <a href="https://normateo.com/recursos/n8n/plantillas/backup-reportes-mensuales-drive/?utm_source=github&amp;utm_medium=oss&amp;utm_campaign=awesome-n8n-es">Simulador y guía →</a>
+        </div>
+      </div>
+    </article>
+<article class="card" data-channel="whatsapp" data-q="recepción y validación de pedidos mayoristas desde whatsapp o planilla extrae códigos sku y cantidades solicitadas, verifica múltiplos mínimos de compra y arma cotización preliminar en moneda local. whatsapp escalar automáticamente si un sku no existe en el catálogo maestro.">
+      <div>
+        <span class="tag">whatsapp</span>
+        <h2>Recepción y validación de pedidos mayoristas desde WhatsApp o planilla</h2>
+        <p>Extrae códigos SKU y cantidades solicitadas, verifica múltiplos mínimos de compra y arma cotización preliminar en moneda local.</p>
+      </div>
+      <div>
+        <p style="font-size:.82rem;margin-bottom:10px;"><strong>Guardrail:</strong> Escalar automáticamente si un SKU no existe en el catálogo maestro.</p>
+        <div class="card-links">
+          <a href="./workflows/clasificador-pedidos-mayoristas.json" download>Descargar .json ↓</a>
+          <a href="https://normateo.com/recursos/n8n/plantillas/clasificador-pedidos-mayoristas/?utm_source=github&amp;utm_medium=oss&amp;utm_campaign=awesome-n8n-es">Simulador y guía →</a>
+        </div>
+      </div>
+    </article>
+<article class="card" data-channel="webhook" data-q="boletín interno semanal con cambios impositivos y de plataformas ar recopila comunicados oficiales (mercado libre, arca, bancos), resume cambios operativos concretos en 5 viñetas y cita fuente primaria. webhook cada punto debe citar su url oficial primaria; descartar rumores sin fuente.">
+      <div>
+        <span class="tag">webhook</span>
+        <h2>Boletín interno semanal con cambios impositivos y de plataformas AR</h2>
+        <p>Recopila comunicados oficiales (Mercado Libre, ARCA, bancos), resume cambios operativos concretos en 5 viñetas y cita fuente primaria.</p>
+      </div>
+      <div>
+        <p style="font-size:.82rem;margin-bottom:10px;"><strong>Guardrail:</strong> Cada punto debe citar su URL oficial primaria; descartar rumores sin fuente.</p>
+        <div class="card-links">
+          <a href="./workflows/curador-noticias-sector-equipo.json" download>Descargar .json ↓</a>
+          <a href="https://normateo.com/recursos/n8n/plantillas/curador-noticias-sector-equipo/?utm_source=github&amp;utm_medium=oss&amp;utm_campaign=awesome-n8n-es">Simulador y guía →</a>
+        </div>
+      </div>
+    </article>
+<article class="card" data-channel="webhook" data-q="control automático de alta de clientes nuevos (cuit, email y dirección) valida dígito verificador de cuit, formato de correo y código postal antes de crear el cliente en el sistema de facturación. webhook bloquear altas con cuit inválido antes de emitir comprobantes.">
+      <div>
+        <span class="tag">webhook</span>
+        <h2>Control automático de alta de clientes nuevos (CUIT, email y dirección)</h2>
+        <p>Valida dígito verificador de CUIT, formato de correo y código postal antes de crear el cliente en el sistema de facturación.</p>
+      </div>
+      <div>
+        <p style="font-size:.82rem;margin-bottom:10px;"><strong>Guardrail:</strong> Bloquear altas con CUIT inválido antes de emitir comprobantes.</p>
+        <div class="card-links">
+          <a href="./workflows/validacion-datos-clientes-alta.json" download>Descargar .json ↓</a>
+          <a href="https://normateo.com/recursos/n8n/plantillas/validacion-datos-clientes-alta/?utm_source=github&amp;utm_medium=oss&amp;utm_campaign=awesome-n8n-es">Simulador y guía →</a>
+        </div>
+      </div>
+    </article>
+<article class="card" data-channel="webhook" data-q="monitor de disponibilidad https, latencia y vencimiento de certificado ssl chequea cada 5 minutos tus rutas críticas de compra, mide tiempo de respuesta y avisa por telegram ante errores 5xx o ssl &lt; 14 días. webhook exigir dos fallos consecutivos antes de disparar alerta para evitar falsos positivos.">
+      <div>
+        <span class="tag">webhook</span>
+        <h2>Monitor de disponibilidad HTTPS, latencia y vencimiento de certificado SSL</h2>
+        <p>Chequea cada 5 minutos tus rutas críticas de compra, mide tiempo de respuesta y avisa por Telegram ante errores 5xx o SSL &lt; 14 días.</p>
+      </div>
+      <div>
+        <p style="font-size:.82rem;margin-bottom:10px;"><strong>Guardrail:</strong> Exigir dos fallos consecutivos antes de disparar alerta para evitar falsos positivos.</p>
+        <div class="card-links">
+          <a href="./workflows/alerta-caida-sitio-y-ssl.json" download>Descargar .json ↓</a>
+          <a href="https://normateo.com/recursos/n8n/plantillas/alerta-caida-sitio-y-ssl/?utm_source=github&amp;utm_medium=oss&amp;utm_campaign=awesome-n8n-es">Simulador y guía →</a>
+        </div>
+      </div>
+    </article>
+<article class="card" data-channel="sheets" data-q="cruce semanal de gasto en meta/google ads contra ventas aprobadas netas une inversión real por campaña utm con órdenes aprobadas netas (descontando reembolsos) para reportar cpa y contribución real en moneda local. sheets nunca contar órdenes pendientes ni reembolsadas como ingreso atribuido.">
+      <div>
+        <span class="tag">sheets</span>
+        <h2>Cruce semanal de gasto en Meta/Google Ads contra ventas aprobadas netas</h2>
+        <p>Une inversión real por campaña UTM con órdenes aprobadas netas (descontando reembolsos) para reportar CPA y contribución real en moneda local.</p>
+      </div>
+      <div>
+        <p style="font-size:.82rem;margin-bottom:10px;"><strong>Guardrail:</strong> Nunca contar órdenes pendientes ni reembolsadas como ingreso atribuido.</p>
+        <div class="card-links">
+          <a href="./workflows/cruce-pauta-meta-ventas-reales.json" download>Descargar .json ↓</a>
+          <a href="https://normateo.com/recursos/n8n/plantillas/cruce-pauta-meta-ventas-reales/?utm_source=github&amp;utm_medium=oss&amp;utm_campaign=awesome-n8n-es">Simulador y guía →</a>
+        </div>
+      </div>
+    </article></div>
+    <footer>
+      Mantenido automáticamente por <a href="https://normateo.com/?utm_source=github&amp;utm_medium=oss&amp;utm_campaign=github-pages-footer">Normateo</a> · Formación práctica verificable en español para Latinoamérica y España.
+    </footer>
+  </div>
+  <script>
+      const q = document.getElementById('q'), ch = document.getElementById('ch'), cards = [...document.querySelectorAll('.card')];
+      function filter(){ const t=q.value.trim().toLowerCase(), c=ch.value; cards.forEach(el => { el.hidden = (c && el.dataset.channel !== c) || (t && !el.dataset.q.includes(t)); }); }
+      q.addEventListener('input', filter); ch.addEventListener('change', filter);
+    </script>
+</body>
+</html>
